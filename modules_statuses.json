@@ -1,0 +1,22 @@
+{
+    "Ticket": true,
+    "CCAvenue": false,
+    "FlutterWave": true,
+    "Instamojo": false,
+    "Mollie": true,
+    "PayPal": true,
+    "Paystack": true,
+    "PhonePe": false,
+    "RazorPay": false,
+    "Sslcommerz": false,
+    "Stripe": false,
+    "Twilio": false,
+    "Alphanet": false,
+    "Msg91": false,
+    "Nexmo": false,
+    "TwoFactor": false,
+    "Midtrans": false,
+    "Iyzico": false,
+    "BKash": false,
+    "Taxido": true
+}

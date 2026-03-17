@@ -1,0 +1,21 @@
+[20-Feb-2026 23:17:28 UTC] PHP Warning:  require(/home/asapwg/pikoup.com/public/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 23:17:28 UTC] PHP Warning:  require(/home/asapwg/pikoup.com/public/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 23:17:28 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/asapwg/pikoup.com/public/../vendor/autoload.php' (include_path='.:/opt/alt/php82/usr/share/pear:/opt/alt/php82/usr/share/php:/usr/share/pear:/usr/share/php') in /home/asapwg/pikoup.com/public/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 18:23:12 America/New_York] PHP Warning:  require(/home/asapwg/pikoup.com/public/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 18:23:12 America/New_York] PHP Fatal error:  Uncaught Error: Failed opening required '/home/asapwg/pikoup.com/public/../vendor/autoload.php' (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/asapwg/pikoup.com/public/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 18:39:19 America/New_York] PHP Warning:  require(/home/asapwg/pikoup.com/public/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 18:39:19 America/New_York] PHP Fatal error:  Uncaught Error: Failed opening required '/home/asapwg/pikoup.com/public/../vendor/autoload.php' (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/asapwg/pikoup.com/public/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 18:46:06 America/New_York] PHP Warning:  require(/home/asapwg/pikoup.com/public/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/asapwg/pikoup.com/public/index.php on line 13
+[20-Feb-2026 18:46:06 America/New_York] PHP Fatal error:  Uncaught Error: Failed opening required '/home/asapwg/pikoup.com/public/../vendor/autoload.php' (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/asapwg/pikoup.com/public/index.php:13
+Stack trace:
+#0 {main}
+  thrown in /home/asapwg/pikoup.com/public/index.php on line 13
