@@ -24,6 +24,7 @@ use Modules\Taxido\Emails\VerifyEmail;
 use Modules\Taxido\Models\VehicleInfo;
 use Modules\Taxido\Models\FleetManager;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\QueryException;
 use Modules\Taxido\Models\DriverDocument;
 use Modules\Taxido\Models\PaymentAccount;
 use Modules\Taxido\Http\Traits\ReferralTrait;
@@ -395,14 +396,16 @@ class DriverAuthController extends Controller
         try {
 
             $validator = Validator::make($request->all(), [
-                'name'                  => 'required',
-                'email'                 => 'required|string|email|max:255',
+                'name'                  => 'required_without:username|string|max:255',
+                'username'              => 'nullable|string|max:255',
+                'email'                 => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')],
                 'password'              => 'required|string|min:8|confirmed',
                 'password_confirmation' => 'required',
                 'country_code'          => 'required',
-                'phone'                 => 'required|min:6|max:15',
+                'phone'                 => ['required', 'min:6', 'max:15', Rule::unique('users', 'phone')->whereNull('deleted_at')],
                 'referral_code'         => 'nullable|string',
-                'documents.*.slug'      => 'exists:documents,slug,deleted_at,NULL',
+                'documents.*.slug'      => 'nullable|exists:documents,slug,deleted_at,NULL',
+                'documents.*.file'      => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048',
                 'service_id'            => 'required|exists:services,id,deleted_at,NULL',
                 'service_category_id'   => 'nullable|exists:service_categories,id,deleted_at,NULL',
                 'preferences.*'         => 'nullable|exists:preferences,id,deleted_at,NULL',
@@ -428,6 +431,11 @@ class DriverAuthController extends Controller
                 }
             }
 
+            $driverName = trim((string) ($request->name ?? $request->username ?? ''));
+            if (! $driverName) {
+                throw new Exception('Name is required.', 422);
+            }
+
             $taxidoSettings = getTaxidoSettings();
             $driverIsVerified = 0;
             if (! $taxidoSettings['activation']['driver_verification']) {
@@ -435,7 +443,7 @@ class DriverAuthController extends Controller
             }
 
             $driver = Driver::create([
-                'name'                => $request->name,
+                'name'                => $driverName,
                 'email'               => $request->email,
                 'country_code'        => $request->country_code,
                 'phone'               => (string) $request->phone,
@@ -448,7 +456,7 @@ class DriverAuthController extends Controller
                 'service_category_id' => $request->service_category_id,
                 'password'            => Hash::make($request->password),
                 'is_verified'         => $driverIsVerified,
-                'referral_code'       => getReferralCodeByName($request->name ?? 'Driver'),
+                'referral_code'       => getReferralCodeByName($driverName),
             ]);
 
             $driver->assignRole(RoleEnum::DRIVER);
@@ -460,7 +468,9 @@ class DriverAuthController extends Controller
             }
 
             if (! empty($request->ambulance)) {
-                if(! empty($request->ambulance?->name) && ! empty($request->ambulance?->description)) {
+                $ambulanceName = data_get($request->ambulance, 'name');
+                $ambulanceDescription = data_get($request->ambulance, 'description');
+                if (! empty($ambulanceName) && ! empty($ambulanceDescription)) {
                     $driver->ambulance()->create($request->ambulance);
                 }
             }
@@ -473,10 +483,20 @@ class DriverAuthController extends Controller
                 if (count($request->documents)) {
                     foreach ($request->documents as $document) {
                         if (is_array($document)) {
-                            $attachmentObj = createAttachment();
-                            $attachment_id = addMedia($attachmentObj, $document['file'])?->id;
-                            $attachmentObj?->delete();
-                            $doc  = Document::where('slug', $document['slug'])->first();
+                            $docSlug = data_get($document, 'slug');
+                            $doc  = $docSlug ? Document::where('slug', $docSlug)->first() : null;
+                            if (! $doc) {
+                                throw new Exception('Invalid document selected.', 422);
+                            }
+
+                            $attachment_id = null;
+                            $documentFile = data_get($document, 'file');
+                            if (! empty($documentFile)) {
+                                $attachmentObj = createAttachment();
+                                $attachment_id = addMedia($attachmentObj, $documentFile)?->id;
+                                $attachmentObj?->delete();
+                            }
+
                             $expired_at = $document['expired_at'] ?? null;
                             if ($doc?->need_expired_date) {
                                 if (! $expired_at) {
@@ -522,9 +542,30 @@ class DriverAuthController extends Controller
 
             ];
 
+        } catch (QueryException $e) {
+            DB::rollback();
+
+            if ((int) $e->getCode() === 23000) {
+                throw new ExceptionHandler('Email or phone already registered.', 422);
+            }
+
+            Log::error('Driver registration query error', [
+                'message' => $e->getMessage(),
+            ]);
+            throw new ExceptionHandler('Server Error', 500);
+
         } catch (Exception $e) {
             DB::rollback();
             throw new ExceptionHandler($e->getMessage(), $e->getCode());
+
+        } catch (\Throwable $e) {
+            DB::rollback();
+            Log::error('Driver registration fatal error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            throw new ExceptionHandler('Server Error', 500);
         }
     }
 
